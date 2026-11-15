@@ -170,6 +170,10 @@
     ]
   },
   {
+    "action": "attackPlayer",
+    "variables": []
+  },
+  {
     "action": "canoe",
     "variables": [
       { "source": "canoe_stations", "type": "list", "placeholder": "station" }
