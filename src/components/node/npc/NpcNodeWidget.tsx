@@ -306,6 +306,16 @@ export class NpcNodeWidget extends BaseNodeWidget<NpcNodeProps> {
               &#x271A; Add Location
             </AddButton>
           </div>
+          <div style={{ marginBottom: 4 }}>
+            <EditableInput
+              value={node.getOptions().notes || ''}
+              setValue={(v) => {
+                node.getOptions().notes = v;
+                this.forceUpdate();
+              }}
+              placeholder="Notes: what area these locations cover"
+            />
+          </div>
           {locations.map((loc, idx) => {
             const isValid = validateLocationFormat(loc);
             return (

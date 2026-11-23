@@ -32,6 +32,8 @@ export const EQUIPMENT_SLOTS: EquipmentSlot[] = [
 
 export interface NpcNodeModelOptions extends BaseNodeModelOptions {
   locations?: string[];
+  // What area this node's locations cover, for whoever edits it. The game does not read it.
+  notes?: string;
   traits?: TraitConfig[];
   conditions?: Conditions;
   entityType?: NpcEntityType;
@@ -50,6 +52,7 @@ export class NpcNodeModel extends BaseNodeModel<
       inputs: 0,
       outputs: 1,
       locations: options.locations || [],
+      notes: options.notes || '',
       traits: options.traits || [],
       conditions: options.conditions || new Conditions(),
       entityType: options.entityType || 'PLAYER',
@@ -62,6 +65,7 @@ export class NpcNodeModel extends BaseNodeModel<
     return {
       ...super.serialize(),
       locations: this.options.locations,
+      ...(this.options.notes ? { notes: this.options.notes } : {}),
       traits: this.options.traits,
       conditions: this.options.conditions.serialize(),
       entityType: this.options.entityType,
@@ -72,6 +76,7 @@ export class NpcNodeModel extends BaseNodeModel<
   deserialize(event: any): void {
     super.deserialize(event);
     this.options.locations = event.data.locations || [];
+    this.options.notes = event.data.notes || '';
     this.options.traits = event.data.traits || [];
     this.options.entityType = event.data.entityType || 'PLAYER';
     this.options.equipment = event.data.equipment || {};
