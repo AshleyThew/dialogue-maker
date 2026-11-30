@@ -141,6 +141,16 @@
     "variables": [{ "type": "text", "placeholder": "text" }]
   },
   {
+    "action": "title",
+    "variables": [
+      { "type": "text", "placeholder": "title", "optional": true },
+      { "type": "text", "placeholder": "subtitle", "optional": true },
+      { "type": "number", "placeholder": "fade in ticks", "optional": true },
+      { "type": "number", "placeholder": "stay ticks", "optional": true },
+      { "type": "number", "placeholder": "fade out ticks", "optional": true }
+    ]
+  },
+  {
     "action": "openInventory",
     "variables": [
       { "source": "inventories", "type": "list", "placeholder": "inventory" }

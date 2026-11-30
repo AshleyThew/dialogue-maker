@@ -61,6 +61,17 @@ export class LocationNodeWidget extends BaseNodeWidget<LocationNodeProps> {
             width="120px"
           />
         </div>
+        <div style={{ display: 'flex', alignItems: 'center', marginTop: 4 }}>
+          <label>Notes: </label>
+          <EditableText
+            value={node.getNotes()}
+            setValue={(val) => {
+              node.getOptions().notes = val;
+              this.forceUpdate();
+            }}
+            placeholder="what this is (the viewer names the area by it)"
+          />
+        </div>
         <div>
           <label>Locations:</label>
           <AddButton

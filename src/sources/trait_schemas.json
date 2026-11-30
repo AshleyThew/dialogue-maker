@@ -28,6 +28,14 @@
   },
   "lookclose": {},
   "mortmyreghast": {},
+  "pathtrait": {
+    "points": {
+      "type": "path"
+    },
+    "wait": {
+      "type": "string"
+    }
+  },
   "randomwalk": {},
   "sheeptrait": {},
   "shoptrait": {
@@ -36,6 +44,7 @@
       "source": "shops"
     }
   },
+  "sittingtrait": {},
   "skillcapetrait": {
     "type": {
       "type": "source",
