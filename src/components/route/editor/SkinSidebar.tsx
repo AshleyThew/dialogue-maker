@@ -1,5 +1,6 @@
 import * as React from 'react';
 import styled from '@emotion/styled';
+import { splitSkin } from '../../../utils/Skins';
 
 const SKINS_REPO = 'AshleyThew/minescape-skins';
 const TREE_URL = `https://api.github.com/repos/${SKINS_REPO}/git/trees/main?recursive=1`;
@@ -173,7 +174,8 @@ const loadSkins = () => {
         (tree.tree as { path: string }[])
           .map((entry) => {
             const match = entry.path.match(SKIN_PATH);
-            return match
+            // A posed skin (BASE@POSE) is shown as its base skin.
+            return match && !match[2].includes('@')
               ? {
                   name: match[2],
                   region: match[1],
@@ -296,7 +298,10 @@ export const SkinSidebar = () => {
   );
 
   const filtered = React.useMemo(() => {
-    const query = search.trim().toLowerCase().replace(/\s+/g, '_');
+    // A pasted posed name (BASE@POSE) finds its base skin.
+    const query = splitSkin(search.trim())
+      .base.toLowerCase()
+      .replace(/\s+/g, '_');
     return (skins || []).filter(
       (skin) =>
         (!region || skin.region === region) &&

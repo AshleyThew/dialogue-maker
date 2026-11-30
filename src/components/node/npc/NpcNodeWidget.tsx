@@ -4,6 +4,7 @@ import {
   EditableInput,
   EditableText,
 } from '../../editor/Inputs';
+import { SkinInput } from '../../editor/SkinInput';
 import { BaseNodeProps, BaseNodeWidget } from '../base';
 import * as sources from '../../../sources';
 import {
@@ -84,7 +85,16 @@ const TraitItem: React.FC<{
         </div>
         {Object.entries(schema).map(([field, def]: [string, any]) => (
           <div key={field} style={{ flex: 1 }}>
-            {def.type === 'source' ? (
+            {def.type === 'source' && def.source === 'skins' ? (
+              <SkinInput
+                names={(liveSources?.skins as string[]) || sources.skins}
+                value={config.args[field] || ''}
+                setValue={(v) => {
+                  config.args[field] = v;
+                  onChange();
+                }}
+              />
+            ) : def.type === 'source' ? (
               <DropdownInput
                 values={createLabels(
                   liveSources?.[def.source] ||

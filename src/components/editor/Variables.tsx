@@ -1,6 +1,7 @@
 import React from 'react';
 import { DialogueContext } from '../DialogueContext';
 import { DropdownInput, EditableInput } from './Inputs';
+import { SkinInput } from './SkinInput';
 import { createLabels } from '../../utils/Utils';
 
 export interface VariableProps {
@@ -64,6 +65,15 @@ export const VariableEditor = (props: {
       if (matches) {
         const number = Number(matches[1]);
         source = source.replace(matches[1], args[index + number]);
+      }
+      if (source === 'skins') {
+        return (
+          <SkinInput
+            names={(sources.skins as string[]) || []}
+            value={args[index] || ''}
+            setValue={(v) => setValue(v)}
+          />
+        );
       }
       return (
         <DropdownInput

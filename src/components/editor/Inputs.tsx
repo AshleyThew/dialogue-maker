@@ -337,6 +337,7 @@ export const DropdownInput = React.forwardRef(
       right?: number;
       creatable?: boolean;
       fitMenu?: boolean;
+      disabled?: boolean;
     },
     ref: React.Ref<any>,
   ) => {
@@ -424,6 +425,7 @@ export const DropdownInput = React.forwardRef(
           }}
           formatCreateLabel={(value) => `Add "${value}"`}
           minWidth={minWidth}
+          isDisabled={props.disabled}
         />
       );
     }
@@ -443,6 +445,7 @@ export const DropdownInput = React.forwardRef(
           props.setValue(e['value']);
         }}
         minWidth={minWidth}
+        isDisabled={props.disabled}
       />
     );
   },
