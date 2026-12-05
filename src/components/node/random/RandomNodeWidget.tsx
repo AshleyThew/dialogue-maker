@@ -8,9 +8,11 @@ export interface RandomNodeProps extends BaseNodeProps<RandomNodeModel> {}
 
 export class RandomNodeWidget extends BaseNodeWidget<RandomNodeProps> {
 	render() {
+		const total = this.props.node.getOddsList().reduce((sum, value) => sum + value, 0);
 		return super.construct(
 			<>
 				{this.props.node.getOutPorts().map((port, index) => {
+					const odds = this.props.node.getOdds(port);
 					var color = "linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.2));";
 
 					if (_.size(port.getLinks()) === 0) {
@@ -18,16 +20,42 @@ export class RandomNodeWidget extends BaseNodeWidget<RandomNodeProps> {
 					}
 					return (
 						<div key={`p${index}`} style={{ color: "black", display: "flex", justifyContent: "space-between" }}>
-							<div style={{ minWidth: "85%" }} />
+							<div style={{ minWidth: "85%", display: "flex", alignItems: "center", gap: "3px", paddingRight: "12px" }}>
+								<input
+									data-no-drag
+									type="number"
+									min={0}
+									step={1}
+									title="Odds: how often this branch is picked, relative to the others"
+									value={odds}
+									style={{ width: "3.5em", font: "inherit", fontSize: "11px", color: "black", background: "rgba(187, 187, 187, 0.3)", border: "none", borderRadius: "3px", padding: "0 2px" }}
+									onKeyDown={(e) => e.stopPropagation()}
+									onChange={(e) => {
+										// leave the field alone while it is empty mid-edit; blur restores the stored value
+										if (e.target.value === "") {
+											return;
+										}
+										const value = e.target.valueAsNumber;
+										this.props.node.setOdds(port, Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0);
+										this.forceUpdate();
+										this.props.engine.repaintCanvas();
+									}}
+									onBlur={() => this.forceUpdate()}
+								/>
+								{total > 0 ? (
+									<span style={{ color: "black" }}>{Math.round((odds / total) * 100)}%</span>
+								) : (
+									<span style={{ color: "#ee0c0c", fontWeight: "bold" }} title="All odds are 0: every branch will get an equal chance">
+										-
+									</span>
+								)}
+							</div>
 							{index !== 0 ? (
 								<C.DeleteLine
 									data-no-drag
 									title="Remove condition"
 									onClick={() => {
-										const outPort = this.props.node.getOutPorts().splice(index, 1)[0];
-										_.forEach(outPort.getLinks(), (link) => {
-											link.remove();
-										});
+										this.props.node.removeOutPort(port);
 										this.props.engine.repaintCanvas();
 									}}
 								>
