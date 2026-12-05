@@ -321,4 +321,57 @@ export class ActionBuilderNodeWidget extends BaseNodeWidget<ActionBuilderNodePro
       />,
     );
   }
+
+  // The optional outputs the plugin follows by label: "finished" once the action is done, "cancelled" when it
+  // is cancelled. The first output (followed as the action starts) is always there.
+  toggleOutPort(label: string) {
+    const node = this.props.node;
+    const existing = node
+      .getOutPorts()
+      .find((port, index) => index > 0 && port.getOptions().label === label);
+    if (existing) {
+      Object.values(existing.getLinks()).forEach((link) => link.remove());
+      node.removePort(existing);
+    } else {
+      node.addOutPort(label, node.getOutPorts().length);
+    }
+    this.props.engine.repaintCanvas();
+    this.forceUpdate();
+  }
+
+  renderHeader(): JSX.Element {
+    const has = (label: string) =>
+      this.props.node
+        .getOutPorts()
+        .some((port, index) => index > 0 && port.getOptions().label === label);
+    const toggle = (label: string, what: string) => (
+      <span
+        data-no-drag
+        title={
+          has(label)
+            ? `Remove the "${label}" output`
+            : `Add a "${label}" output, followed ${what}`
+        }
+        style={{
+          cursor: 'pointer',
+          marginLeft: '4px',
+          padding: '0 3px',
+          borderRadius: '3px',
+          whiteSpace: 'nowrap',
+          color: has(label) ? 'white' : '#02ff02',
+          background: has(label) ? 'rgba(0, 0, 0, 0.35)' : 'transparent',
+        }}
+        onClick={() => this.toggleOutPort(label)}
+      >
+        {has(label) ? '⚊' : '✚'} {label}
+      </span>
+    );
+    return (
+      <>
+        {super.renderHeader()}
+        {toggle('finished', 'once the action is done')}
+        {toggle('cancelled', 'when the action is cancelled')}
+      </>
+    );
+  }
 }
