@@ -14,6 +14,22 @@ export const remoteSources: { [key: string]: RemoteSource } = {
     transform: (manifest) =>
       Object.keys(manifest?.skins ?? {}).sort((a, b) => a.localeCompare(b)),
   },
+  // The resource pack's animated mobs, each name with its clips' names, for an
+  // NPC's "animated". The server reads the release's mobs.json, which sends no
+  // CORS header either; the pack's mobs/animated.json it is built from names
+  // the same mobs and clips.
+  pack_mobs: {
+    url: 'https://raw.githubusercontent.com/Dablakbandit/minescape-resourcepack/master/mobs/animated.json',
+    transform: (data) => {
+      const mobs: { [name: string]: string[] } = {};
+      (data?.mobs ?? []).forEach((mob: any) => {
+        if (mob?.name) {
+          mobs[mob.name] = Object.keys(mob.clips ?? {});
+        }
+      });
+      return mobs;
+    },
+  },
 };
 
 export const fetchRemoteSource = async (source: RemoteSource) => {

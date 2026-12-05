@@ -38,6 +38,10 @@ export interface NpcNodeModelOptions extends BaseNodeModelOptions {
   conditions?: Conditions;
   entityType?: NpcEntityType;
   equipment?: Partial<Record<EquipmentSlot, string>>;
+  // The resource pack's animated mob it wears on its head (its mobs.json name), in place of any HEAD item.
+  animated?: string;
+  // The one clip it plays over and over; unset, it plays as a mob does (idle, walking while it moves).
+  animatedClip?: string;
 }
 
 export class NpcNodeModel extends BaseNodeModel<
@@ -70,6 +74,10 @@ export class NpcNodeModel extends BaseNodeModel<
       conditions: this.options.conditions.serialize(),
       entityType: this.options.entityType,
       equipment: this.options.equipment,
+      ...(this.options.animated ? { animated: this.options.animated } : {}),
+      ...(this.options.animated && this.options.animatedClip
+        ? { animatedClip: this.options.animatedClip }
+        : {}),
     };
   }
 
@@ -80,6 +88,8 @@ export class NpcNodeModel extends BaseNodeModel<
     this.options.traits = event.data.traits || [];
     this.options.entityType = event.data.entityType || 'PLAYER';
     this.options.equipment = event.data.equipment || {};
+    this.options.animated = event.data.animated || undefined;
+    this.options.animatedClip = event.data.animatedClip || undefined;
     this.options.conditions = new Conditions(
       event.data.conditions.conditions,
       event.data.conditions.args,

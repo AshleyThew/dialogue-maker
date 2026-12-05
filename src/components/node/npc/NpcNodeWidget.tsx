@@ -130,6 +130,78 @@ const TraitItem: React.FC<{
   );
 };
 
+// The resource pack's animated mob an NPC wears on its head (the node's
+// "animated", a mobs.json name), and the clip it plays: "as a mob" plays it as a
+// mob's is played (idle, walking while it moves).
+const AnimatedMobInput: React.FC<{
+  node: NpcNodeModel;
+  onChange: () => void;
+}> = ({ node, onChange }) => {
+  const liveSources = React.useContext(DialogueContext)?.sources;
+  const packMobs = (liveSources?.pack_mobs || {}) as {
+    [name: string]: string[];
+  };
+  const options = node.getOptions();
+  const clips = (options.animated && packMobs[options.animated]) || [];
+  return (
+    <div
+      style={{
+        marginBottom: 8,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+      }}
+    >
+      <label>Animated mob:</label>
+      <div style={{ flex: 1 }}>
+        <DropdownInput
+          values={createLabels(packMobs)}
+          value={options.animated || ''}
+          setValue={(v) => {
+            options.animated = v || undefined;
+            options.animatedClip = undefined;
+            onChange();
+          }}
+          placeholder="none (HEAD item)"
+          width="100%"
+          creatable
+          fitMenu
+        />
+      </div>
+      {options.animated && (
+        <>
+          <div style={{ flex: '0 0 auto' }}>
+            <DropdownInput
+              values={[
+                { label: 'as a mob', value: '' },
+                ...clips.map((clip) => ({ label: clip, value: clip })),
+              ]}
+              value={options.animatedClip || ''}
+              setValue={(v) => {
+                options.animatedClip = v || undefined;
+                onChange();
+              }}
+              placeholder="as a mob"
+              creatable
+            />
+          </div>
+          <RemoveButton
+            as="button"
+            title="Remove animated mob"
+            onClick={() => {
+              options.animated = undefined;
+              options.animatedClip = undefined;
+              onChange();
+            }}
+          >
+            &#x268A;
+          </RemoveButton>
+        </>
+      )}
+    </div>
+  );
+};
+
 export class NpcNodeWidget extends BaseNodeWidget<NpcNodeProps> {
   private customSlots = new Set<string>();
 
@@ -170,6 +242,10 @@ export class NpcNodeWidget extends BaseNodeWidget<NpcNodeProps> {
             width="140px"
           />
         </div>
+        {(node.getOptions().entityType === 'ARMOR_STAND' ||
+          node.getOptions().animated) && (
+          <AnimatedMobInput node={node} onChange={() => this.forceUpdate()} />
+        )}
         <div style={{ marginBottom: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <label>Traits:</label>
