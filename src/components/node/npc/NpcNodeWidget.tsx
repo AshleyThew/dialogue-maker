@@ -204,6 +204,46 @@ const AnimatedMobInput: React.FC<{
 
 export class NpcNodeWidget extends BaseNodeWidget<NpcNodeProps> {
   private customSlots = new Set<string>();
+  private titleSaves = 0;
+
+  // An ARMOR_STAND npc is a floating text label: the game draws one line per
+  // line of its title, so the title is edited as multi-line text there. A title
+  // that already has line breaks keeps the multi-line editor whatever the type,
+  // so switching away never hides or drops them; a warning says they only work
+  // on an ARMOR_STAND.
+  renderHeader(): JSX.Element {
+    const options = this.props.node.getOptions();
+    const title = options.title || '';
+    const multiline = title.includes('\n');
+    if (options.entityType !== 'ARMOR_STAND' && !multiline) {
+      return super.renderHeader();
+    }
+    return (
+      <div style={{ width: '100%', textAlign: 'center' }}>
+        <EditableText
+          // Remount after each save, so the shown text is the saved (trimmed) title.
+          key={this.titleSaves}
+          value={title}
+          setValue={(value: string) => {
+            // A stray Enter at the end would draw an empty line in game.
+            options.title = value.replace(/\n+$/, '');
+            this.titleSaves++;
+            this.forceUpdate();
+          }}
+          style={{
+            background: 'rgba(187, 187, 187, 0.3)',
+            color: 'black',
+            padding: '5px 5px',
+          }}
+        />
+        {multiline && options.entityType !== 'ARMOR_STAND' && (
+          <div style={{ color: '#ffd24d', fontSize: '0.9em' }}>
+            Line breaks only show on an ARMOR_STAND label
+          </div>
+        )}
+      </div>
+    );
+  }
 
   render() {
     const node = this.props.node;
